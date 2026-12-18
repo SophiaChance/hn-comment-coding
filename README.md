@@ -17,7 +17,12 @@ Project/bucket/cluster names live in a gitignored `.env` (template: `.env.exampl
 
 ## Cluster (adds anthropic + openai vs. the assignment cluster)
 ```bash
-gcloud dataproc clusters create "$CLUSTER" --project="$PROJECT" --region="$REGION" --image-version=3.0-debian13 --master-machine-type=n4-standard-4 --master-boot-disk-size=100GB --master-boot-disk-type=hyperdisk-balanced --num-workers=2 --worker-machine-type=n4-standard-4 --worker-boot-disk-size=100GB --worker-boot-disk-type=hyperdisk-balanced --network=default --no-address --bucket="$BUCKET" --optional-components=JUPYTER --enable-component-gateway --max-idle=2h --properties='spark:spark.jars.packages=io.graphframes:graphframes-spark4_2.13:0.9.2,dataproc:pip.packages=graphframes-py==0.9.2,anthropic,openai'
+gcloud dataproc clusters create "$CLUSTER" --project="$PROJECT" --region="$REGION" --image-version=3.0-debian13 --master-machine-type=n4-standard-4 --master-boot-disk-size=100GB --master-boot-disk-type=hyperdisk-balanced --num-workers=2 --worker-machine-type=n4-standard-4 --worker-boot-disk-size=100GB --worker-boot-disk-type=hyperdisk-balanced --network=default --no-address --bucket="$BUCKET" --optional-components=JUPYTER --enable-component-gateway --max-idle=2h --max-age=6h --properties='^#^spark:spark.jars.packages=io.graphframes:graphframes-spark4_2.13:0.9.2#dataproc:pip.packages=graphframes-py==0.9.2,anthropic==2.14.0,openai==3.60.0'
+```
+
+**Delete the cluster when done, every session.** `--max-idle` never fires while a notebook kernel is open (it holds a YARN app), so `--max-age=6h` is the hard stop.
+```bash
+gcloud dataproc clusters delete "$CLUSTER" --region="$REGION" --project="$PROJECT" --quiet
 ```
 
 ## Shared library `hn_lib.py`
