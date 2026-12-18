@@ -1,7 +1,5 @@
 # IEOR 4526 Project — Hacker News comment coding with GraphFrames + LLMs
 
-See `CHECKLIST.md` for progress.
-
 ## Notebooks
 | Notebook | Steps | Writes |
 |---|---|---|

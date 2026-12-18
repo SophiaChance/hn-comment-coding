@@ -1,14 +1,10 @@
 """Shared config + code copied from the project appendix.
 
-Usage in a notebook on the cluster (first cell):
-    see the setup cell of any notebook (bucket is read from cluster metadata)
+Usage in a notebook on the cluster (first cell): see the setup cell of any notebook (bucket is read from cluster metadata)
 
-No project id or bucket name is hard-coded: on Dataproc they come from the
-VM metadata server; elsewhere set HN_PROJECT / HN_BUCKET env vars.
-
-After editing this file: re-upload it to GCS and restart the kernel
-(workers cache the old copy; importlib.reload does not reach them).
+After editing this file: re-upload it to GCS and restart the kernel (workers cache the old copy; importlib.reload does not reach them).
 """
+
 import html
 import os
 import re
@@ -19,7 +15,8 @@ from pyspark.sql import functions as F
 from pyspark.sql.functions import col, from_json
 from pyspark.sql.types import StringType
 
-# ---- config --------------------------------------------------------------
+# config
+
 def gce_metadata(path):
     """Read a value from the GCE metadata server (works on every Dataproc VM)."""
     req = urllib.request.Request(
@@ -61,7 +58,7 @@ OUT_SCHEMA = ("comment_id long, status string, result string, "
 LABEL_SCHEMA = "tone string, stance string, confidence int"
 
 
-# ---- step 2: BigQuery ----------------------------------------------------
+# step 2: BigQuery
 def read_hn(spark, type_filter="type IN ('story', 'comment')", columns=None):
     """Read one year of HN from BigQuery (WINDOW + extra filter)."""
     if columns is None:
@@ -75,7 +72,7 @@ def read_hn(spark, type_filter="type IN ('story', 'comment')", columns=None):
             .select(*columns))
 
 
-# ---- step 7: clean + comment context -------------------------------------
+# step 7: clean + comment context
 def clean_text(t):
     """Strip HTML tags/entities and collapse whitespace (plain Python)."""
     if t is None:
@@ -117,7 +114,7 @@ def build_comment_context(sample_comments, comment_txt, parent_txt, story_info):
     return out.select(*[c for c in cols if c in out.columns])  # "split" is optional
 
 
-# ---- steps 8-9: LLM calls ------------------------------------------------
+# steps 8-9: LLM calls
 def make_client(provider, api_key):
     """Create inside each mapInPandas partition (one client per partition)."""
     if provider == "claude":
@@ -160,7 +157,7 @@ def build_user_text(r):
             f"<comment>\n{r.comment_text}\n</comment>")
 
 
-# ---- step 11: labels + tree graph ----------------------------------------
+# step 11: labels + tree graph
 def labeled_graph(spark, coded_path=CODED, tree_path=TREE,
                   edges_path=EDGES, picked_path=PICKED):
     """GraphFrame of the sampled stories' threads with tone/stance/confidence."""
